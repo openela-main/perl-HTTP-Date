@@ -1,10 +1,13 @@
 Name:           perl-HTTP-Date
 Version:        6.06
-Release:        6%{?dist}
+Release:        6%{?dist}.1
 Summary:        Date conversion routines
 License:        GPL-1.0-or-later OR Artistic-1.0-Perl
 URL:            https://metacpan.org/release/HTTP-Date
 Source0:        https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTTP-Date-%{version}.tar.gz
+# https://issues.redhat.com/browse/RHEL-316223
+# https://github.com/libwww-perl/HTTP-Date/commit/78c20952cdfbf11e03cf1199ad70f13298a84c5c
+Patch0:         perl-HTTP-Date-6.06-CVE-2026-14741.patch
 BuildArch:      noarch
 BuildRequires:  make
 BuildRequires:  perl-generators
@@ -23,6 +26,7 @@ BuildRequires:  perl(File::Spec)
 BuildRequires:  perl(IO::Handle)
 BuildRequires:  perl(IPC::Open3)
 BuildRequires:  perl(Test::More)
+BuildRequires:  perl(Time::HiRes)
 # Optional tests:
 # CPAN::Meta not helpful
 # CPAN::Meta::Prereqs not helpful
@@ -51,6 +55,7 @@ with "%{_libexecdir}/%{name}/test".
 
 %prep
 %setup -q -n HTTP-Date-%{version}
+%patch -P 0 -p1
 # Help generators to recognize Perl scripts
 for F in $(find t/ -name '*.t'); do
     perl -i -MConfig -ple 'print $Config{startperl} if $. == 1 && !s{\A#!\s*perl}{$Config{startperl}}' "$F"
@@ -89,6 +94,11 @@ make test
 %{_libexecdir}/%{name}
 
 %changelog
+* Fri Nov 27 2026 Michal Josef Špaček <mspacek@redhat.com> - 6.06-6.1
+- CVE-2026-14741 perl-HTTP-Date: HTTP::Date: Denial of Service via crafted HTTP
+  date headers
+  Resolves: RHEL-316223
+
 * Tue Oct 29 2024 Troy Dawson <tdawson@redhat.com> - 6.06-6
 - Bump release for October 2024 mass rebuild:
   Resolves: RHEL-64018
