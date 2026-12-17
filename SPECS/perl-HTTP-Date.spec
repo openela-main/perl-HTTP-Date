@@ -1,11 +1,13 @@
 Name:           perl-HTTP-Date
 Version:        6.02
-Release:        19%{?dist}
+Release:        20%{?dist}
 Summary:        Date conversion routines
 License:        GPL+ or Artistic
 Group:          Development/Libraries
 URL:            http://search.cpan.org/dist/HTTP-Date/
 Source0:        http://www.cpan.org/authors/id/G/GA/GAAS/HTTP-Date-%{version}.tar.gz
+# https://github.com/libwww-perl/HTTP-Date/commit/78c20952cdfbf11e03cf1199ad70f13298a84c5c
+Patch0:         perl-HTTP-Date-6.02-CVE-2026-14741.patch
 BuildArch:      noarch
 BuildRequires:  perl-interpreter
 BuildRequires:  perl-generators
@@ -18,6 +20,8 @@ BuildRequires:  perl(Time::Local)
 BuildRequires:  perl(vars)
 # Tests only:
 BuildRequires:  perl(Test)
+BuildRequires:  perl(Test::More)
+BuildRequires:  perl(Time::HiRes)
 Requires:       perl(:MODULE_COMPAT_%(eval "`perl -V:version`"; echo $version))
 # Strongly recommended:
 Requires:       perl(Time::Zone)
@@ -30,6 +34,7 @@ str2time(), are exported by default.
 
 %prep
 %setup -q -n HTTP-Date-%{version}
+%patch -P0 -p1
 
 %build
 perl Makefile.PL INSTALLDIRS=vendor
@@ -49,6 +54,11 @@ make test
 %{_mandir}/man3/*
 
 %changelog
+* Mon Dec 14 2026 Michal Josef Špaček <mspacek@redhat.com> - 6.02-20
+- CVE-2026-14741 perl-HTTP-Date: HTTP::Date: Denial of Service via crafted HTTP
+  date headers
+  Resolves: RHEL-319146
+
 * Fri Mar 29 2019 Jitka Plesnikova <jplesnik@redhat.com> - 6.02-19
 - Rebuild with enable hardening (bug #1636329)
 
